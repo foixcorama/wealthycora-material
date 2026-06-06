@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagnòstic Relació amb els Diners · Wealthy Cora</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #EDEAE5;
+    --cream-dark: #E3DFD9;
+    --green: #A3B5A8;
+    --green-dark: #7A9A82;
+    --green-deep: #5C7A60;
+    --charcoal: #3D3A35;
+    --charcoal-mid: #5A564F;
+    --grey: #8A867E;
+    --gold: #C8B27D;
+    --terra: #C9A38E;
+    --white: #FDFBF8;
+    --border: #D8D4CE;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--charcoal); min-height: 100vh; line-height: 1.6; }
+
+  .lang-bar { position: fixed; top: 0; right: 0; left: 0; z-index: 100; display: flex; justify-content: flex-end; padding: 12px 24px; background: var(--cream); border-bottom: 1px solid var(--border); }
+  .lang-toggle { display: flex; border: 1px solid var(--border); border-radius: 20px; overflow: hidden; }
+  .lang-btn { padding: 4px 14px; font-size: 12px; font-weight: 500; cursor: pointer; background: transparent; border: none; color: var(--grey); font-family: 'DM Sans', sans-serif; letter-spacing: 0.05em; transition: all 0.2s; }
+  .lang-btn.active { background: var(--green-deep); color: var(--white); }
+
+  .screen { display: none; min-height: 100vh; padding-top: 56px; }
+  .screen.active { display: flex; flex-direction: column; align-items: center; }
+
+  #screen-intro { justify-content: center; padding: 80px 24px 48px; text-align: center; }
+  .logo-mark { width: 48px; height: 48px; border-radius: 50%; background: var(--green-deep); display: flex; align-items: center; justify-content: center; margin: 0 auto 32px; }
+  .logo-mark svg { width: 24px; height: 24px; fill: var(--white); }
+  .eyebrow { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--green-deep); font-weight: 500; margin-bottom: 16px; }
+  .intro-title { font-family: 'DM Serif Display', serif; font-size: clamp(28px, 6vw, 42px); line-height: 1.15; color: var(--charcoal); margin-bottom: 20px; max-width: 560px; }
+  .intro-title em { font-style: italic; color: var(--green-deep); }
+  .intro-desc { font-size: 15px; color: var(--charcoal-mid); max-width: 440px; margin: 0 auto 40px; line-height: 1.7; }
+  .meta-pills { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 40px; }
+  .pill { font-size: 12px; padding: 5px 14px; border-radius: 20px; border: 1px solid var(--border); color: var(--charcoal-mid); background: var(--white); }
+  .btn-primary { display: inline-flex; align-items: center; gap: 10px; background: var(--green-deep); color: var(--white); padding: 16px 36px; border-radius: 100px; font-size: 15px; font-weight: 500; border: none; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.25s; }
+  .btn-primary:hover { background: var(--charcoal); transform: translateY(-1px); }
+  .price-note { margin-top: 16px; font-size: 12px; color: var(--grey); }
+
+  #screen-quiz { padding: 80px 24px 60px; width: 100%; max-width: 620px; margin: 0 auto; }
+  .progress-wrap { margin-bottom: 36px; }
+  .progress-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .progress-brand { font-size: 12px; font-weight: 500; color: var(--green-deep); letter-spacing: 0.04em; }
+  .progress-bar { height: 3px; background: var(--cream-dark); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--green-deep); border-radius: 2px; transition: width 0.4s ease; }
+  .q-number { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--green-deep); font-weight: 500; margin-bottom: 12px; }
+  .q-text { font-family: 'DM Serif Display', serif; font-size: clamp(20px, 4vw, 28px); line-height: 1.3; color: var(--charcoal); margin-bottom: 32px; }
+  .options-grid { display: flex; flex-direction: column; gap: 10px; }
+  .option-btn { display: flex; align-items: flex-start; gap: 14px; padding: 16px 20px; border-radius: 14px; border: 1.5px solid var(--border); background: var(--white); cursor: pointer; text-align: left; font-family: 'DM Sans', sans-serif; transition: all 0.2s; width: 100%; }
+  .option-btn:hover { border-color: var(--green); background: var(--cream); }
+  .option-btn.selected { border-color: var(--green-deep); background: #EDF3EE; }
+  .opt-letter { width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0; border: 1.5px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; color: var(--grey); margin-top: 1px; transition: all 0.2s; }
+  .option-btn.selected .opt-letter { background: var(--green-deep); border-color: var(--green-deep); color: var(--white); }
+  .opt-text { font-size: 14px; color: var(--charcoal-mid); line-height: 1.5; padding-top: 3px; }
+  .quiz-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 32px; }
+  .btn-back { background: none; border: none; color: var(--grey); font-size: 14px; cursor: pointer; font-family: 'DM Sans', sans-serif; padding: 8px 0; }
+  .btn-back:hover { color: var(--charcoal); }
+  .btn-next { display: inline-flex; align-items: center; gap: 8px; background: var(--green-deep); color: var(--white); padding: 13px 28px; border-radius: 100px; font-size: 14px; font-weight: 500; border: none; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.2s; opacity: 0.4; pointer-events: none; }
+  .btn-next.enabled { opacity: 1; pointer-events: all; }
+  .btn-next.enabled:hover { background: var(--charcoal); }
+
+  #screen-payment { justify-content: center; padding: 80px 24px 48px; text-align: center; }
+  .payment-card { background: var(--white); border: 1px solid var(--border); border-radius: 24px; padding: 48px 40px; max-width: 440px; width: 100%; box-shadow: 0 4px 40px rgba(0,0,0,0.06); }
+  .payment-icon { width: 56px; height: 56px; border-radius: 50%; background: var(--cream); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; margin: 0 auto 24px; font-size: 24px; }
+  .payment-title { font-family: 'DM Serif Display', serif; font-size: 24px; color: var(--charcoal); margin-bottom: 12px; line-height: 1.2; }
+  .payment-desc { font-size: 14px; color: var(--charcoal-mid); margin-bottom: 32px; line-height: 1.6; }
+  .what-youll-get { background: var(--cream); border-radius: 14px; padding: 20px; text-align: left; margin-bottom: 28px; }
+  .wyg-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--grey); margin-bottom: 12px; }
+  .wyg-item { font-size: 13px; color: var(--charcoal-mid); padding: 5px 0; display: flex; gap: 10px; }
+  .wyg-item::before { content: "✓"; color: var(--green-deep); font-weight: 600; flex-shrink: 0; }
+  .price-display { font-size: 36px; font-weight: 300; color: var(--charcoal); margin-bottom: 4px; font-family: 'DM Serif Display', serif; }
+  .price-sub { font-size: 12px; color: var(--grey); margin-bottom: 24px; }
+  .btn-pay { width: 100%; padding: 16px; border-radius: 100px; background: var(--green-deep); color: var(--white); border: none; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 500; transition: all 0.25s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .btn-pay:hover { background: var(--charcoal); }
+  .secure-note { font-size: 11px; color: var(--grey); margin-top: 14px; }
+
+  #screen-result { padding: 80px 24px 60px; width: 100%; max-width: 640px; margin: 0 auto; }
+  .result-header { text-align: center; margin-bottom: 48px; }
+  .result-eyebrow { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--green-deep); font-weight: 500; margin-bottom: 12px; }
+  .profile-badge { display: inline-flex; align-items: center; gap: 8px; background: var(--cream); border: 1px solid var(--border); border-radius: 100px; padding: 8px 18px; font-size: 13px; color: var(--charcoal-mid); margin-bottom: 20px; }
+  .profile-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green-deep); }
+  .result-name { font-family: 'DM Serif Display', serif; font-size: clamp(26px, 5vw, 38px); line-height: 1.15; color: var(--charcoal); margin-bottom: 8px; }
+  .result-subtitle { font-size: 15px; color: var(--charcoal-mid); }
+  .result-card { background: var(--white); border: 1px solid var(--border); border-radius: 20px; padding: 32px; margin-bottom: 16px; }
+  .result-card-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--grey); margin-bottom: 16px; }
+  .result-desc { font-size: 15px; color: var(--charcoal-mid); line-height: 1.75; }
+  .score-bar-wrap { margin-top: 20px; }
+  .score-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--grey); margin-bottom: 6px; }
+  .score-bar { height: 6px; background: var(--cream-dark); border-radius: 3px; margin-bottom: 14px; overflow: hidden; }
+  .score-fill { height: 100%; border-radius: 3px; transition: width 1s ease; }
+  .actions-list { list-style: none; }
+  .actions-list li { padding: 14px 0; border-bottom: 1px solid var(--cream-dark); display: flex; gap: 14px; font-size: 14px; color: var(--charcoal-mid); line-height: 1.5; }
+  .actions-list li:last-child { border-bottom: none; }
+  .action-num { width: 24px; height: 24px; border-radius: 50%; background: var(--cream); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: var(--green-deep); flex-shrink: 0; margin-top: 1px; }
+  .cta-block { background: var(--green-deep); border-radius: 20px; padding: 32px; text-align: center; color: var(--white); margin-top: 24px; }
+  .cta-block h3 { font-family: 'DM Serif Display', serif; font-size: 22px; margin-bottom: 10px; line-height: 1.25; }
+  .cta-block p { font-size: 14px; opacity: 0.85; margin-bottom: 20px; line-height: 1.6; }
+  .btn-cta { display: inline-flex; align-items: center; gap: 8px; background: var(--white); color: var(--green-deep); padding: 13px 28px; border-radius: 100px; font-size: 14px; font-weight: 500; border: none; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.2s; }
+  .btn-cta:hover { background: var(--cream); }
+</style>
+</head>
+<body>
+
+<div class="lang-bar">
+  <div class="lang-toggle">
+    <button class="lang-btn active" onclick="setLang('ca')">CA</button>
+    <button class="lang-btn" onclick="setLang('en')">EN</button>
+  </div>
+</div>
+
+<div id="screen-intro" class="screen active">
+  <div class="logo-mark">
+    <svg viewBox="0 0 24 24"><path d="M12 2C8 2 4 6 4 10c0 5 8 12 8 12s8-7 8-12c0-4-4-8-8-8zm0 10a2 2 0 110-4 2 2 0 010 4z"/></svg>
+  </div>
+  <p class="eyebrow" id="eyebrow">Wealthy Cora · Pilar Diners</p>
+  <h1 class="intro-title" id="intro-title">Quina és la teva <em>relació real</em> amb els diners?</h1>
+  <p class="intro-desc" id="intro-desc">10 preguntes. Un diagnòstic honest. Un informe personalitzat amb el teu perfil financer emocional i 3 accions concretes per canviar-ho.</p>
+  <div class="meta-pills">
+    <span class="pill" id="pill1">10 preguntes</span>
+    <span class="pill" id="pill2">5 minuts</span>
+    <span class="pill" id="pill3">Informe personalitzat</span>
+  </div>
+  <button class="btn-primary" onclick="startQuiz()">
+    <span id="btn-start-text">Fer el diagnòstic</span>
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+  </button>
+  <p class="price-note" id="price-note">3,95 € · Pagament únic · Accés permanent a l'informe</p>
+</div>
+
+<div id="screen-quiz" class="screen">
+  <div class="progress-wrap">
+    <div class="progress-top">
+      <span class="progress-brand">Wealthy Cora</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:10%"></div></div>
+  </div>
+  <p class="q-number" id="q-number-label">01 / 10</p>
+  <h2 class="q-text" id="q-text"></h2>
+  <div class="options-grid" id="options-grid"></div>
+  <div class="quiz-nav">
+    <button class="btn-back" id="btn-back" onclick="prevQ()">← <span id="back-label">Enrere</span></button>
+    <button class="btn-next" id="btn-next" onclick="nextQ()">
+      <span id="next-label">Continuar</span>
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+    </button>
+  </div>
+</div>
+
+<div id="screen-payment" class="screen">
+  <div class="payment-card">
+    <div class="payment-icon">✦</div>
+    <h2 class="payment-title" id="payment-title">El teu diagnòstic està llest</h2>
+    <p class="payment-desc" id="payment-desc">Has completat les 10 preguntes. El teu informe personalitzat t'espera.</p>
+    <div class="what-youll-get">
+      <p class="wyg-title" id="wyg-title">Inclou</p>
+      <div class="wyg-item" id="wyg1">El teu perfil financer emocional</div>
+      <div class="wyg-item" id="wyg2">Per què actues com actues amb els diners</div>
+      <div class="wyg-item" id="wyg3">3 accions concretes per canviar-ho</div>
+      <div class="wyg-item" id="wyg4">Recursos recomanats pel teu perfil</div>
+    </div>
+    <p class="price-display">3,95 €</p>
+    <p class="price-sub" id="price-sub">Pagament únic · Accés permanent</p>
+    <button class="btn-pay" onclick="window.location.href='URL_STRIPE_AQUI'">
+      <span id="pay-btn-text">Desbloqueja el teu informe</span>
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+    </button>
+    <p class="secure-note" id="secure-note">🔒 Pagament segur via Stripe</p>
+  </div>
+</div>
+
+<div id="screen-result" class="screen">
+  <div class="result-header">
+    <p class="result-eyebrow" id="result-eyebrow">El teu perfil financer</p>
+    <div class="profile-badge"><div class="profile-dot"></div><span id="profile-badge-text"></span></div>
+    <h2 class="result-name" id="result-name"></h2>
+    <p class="result-subtitle" id="result-subtitle"></p>
+  </div>
+  <div class="result-card">
+    <p class="result-card-title" id="card-title-1">Com et relaciones amb els diners</p>
+    <p class="result-desc" id="result-desc-main"></p>
+    <div class="score-bar-wrap" id="score-bars"></div>
+  </div>
+  <div class="result-card">
+    <p class="result-card-title" id="card-title-2">3 accions concretes per al teu perfil</p>
+    <ul class="actions-list" id="actions-list"></ul>
+  </div>
+  <div class="cta-block">
+    <h3 id="cta-title">Vols anar més lluny?</h3>
+    <p id="cta-desc">El Wealthy Check-In t'ajuda a veure el teu estat en els tres pilars — diners, temps i energia — i et dona un kit personalitzat per saber per on començar.</p>
+    <button class="btn-cta" onclick="window.open('https://wealthycora.com/ca','_blank')">
+      <span id="cta-btn">Fer el Wealthy Check-In</span> →
+    </button>
+  </div>
+</div>
+
+<script>
+const T = {
+  ca: {
+    eyebrow:"Wealthy Cora · Pilar Diners",
+    introTitle:"Quina és la teva <em>relació real</em> amb els diners?",
+    introDesc:"10 preguntes. Un diagnòstic honest. Un informe personalitzat amb el teu perfil financer emocional i 3 accions concretes per canviar-ho.",
+    pill1:"10 preguntes", pill2:"5 minuts", pill3:"Informe personalitzat",
+    btnStart:"Fer el diagnòstic",
+    priceNote:"3,95 € · Pagament únic · Accés permanent a l'informe",
+    backLabel:"Enrere", nextLabel:"Continuar", lastLabel:"Veure el resultat",
+    paymentTitle:"El teu diagnòstic està llest",
+    paymentDesc:"Has completat les 10 preguntes. El teu informe personalitzat t'espera.",
+    wygTitle:"Inclou", wyg1:"El teu perfil financer emocional",
+    wyg2:"Per què actues com actues amb els diners",
+    wyg3:"3 accions concretes per canviar-ho",
+    wyg4:"Recursos recomanats pel teu perfil",
+    priceSub:"Pagament únic · Accés permanent",
+    payBtn:"Desbloqueja el teu informe",
+    secureNote:"🔒 Pagament segur via Stripe",
+    resultEyebrow:"El teu perfil financer",
+    cardTitle1:"Com et relaciones amb els diners",
+    cardTitle2:"3 accions concretes per al teu perfil",
+    ctaTitle:"Vols anar més lluny?",
+    ctaDesc:"El Wealthy Check-In t'ajuda a veure el teu estat en els tres pilars — diners, temps i energia — i et dona un kit personalitzat per saber per on començar.",
+    ctaBtn:"Fer el Wealthy Check-In",
+  },
+  en: {
+    eyebrow:"Wealthy Cora · Money Pillar",
+    introTitle:"What is your <em>real relationship</em> with money?",
+    introDesc:"10 questions. An honest diagnosis. A personalised report with your emotional money profile and 3 concrete actions to change it.",
+    pill1:"10 questions", pill2:"5 minutes", pill3:"Personalised report",
+    btnStart:"Take the diagnosis",
+    priceNote:"€3,95 · One-time payment · Permanent access to your report",
+    backLabel:"Back", nextLabel:"Continue", lastLabel:"See my result",
+    paymentTitle:"Your diagnosis is ready",
+    paymentDesc:"You've completed all 10 questions. Your personalised report is waiting.",
+    wygTitle:"What's included", wyg1:"Your emotional money profile",
+    wyg2:"Why you behave the way you do with money",
+    wyg3:"3 concrete actions to change it",
+    wyg4:"Resources recommended for your profile",
+    priceSub:"One-time payment · Permanent access",
+    payBtn:"Unlock my report",
+    secureNote:"🔒 Secure payment via Stripe",
+    resultEyebrow:"Your financial profile",
+    cardTitle1:"How you relate to money",
+    cardTitle2:"3 concrete actions for your profile",
+    ctaTitle:"Want to go further?",
+    ctaDesc:"The Wealthy Check-In helps you see your state across all three pillars — money, time and energy — and gives you a personalised kit to know where to start.",
+    ctaBtn:"Take the Wealthy Check-In",
+  }
+};
+
+const QUESTIONS = {
+  ca: [
+    { q:"Quan mires el teu compte bancari, la primera emoció que sents és...", opts:["Ansietat o por","Culpa per alguna despesa recent","Indiferència — prefereixo no mirar","Curiositat o sensació de control"] },
+    { q:"Quan tens diners 'de sobra' al final del mes, normalment...", opts:["Els gastes ràpidament per si de cas","Els guardes sense saber per a què","Sents que no et 'mereixes' guardar-los","Tens un pla clar per a ells"] },
+    { q:"Com et sents parlant de diners amb amics o parella?", opts:["Incòmoda o avergonyida","Tranquil·la, és un tema més","Evito el tema quan puc","M'agrada compartir estratègies"] },
+    { q:"Quan fas una compra impulsiva, el que ve just després és...", opts:["Remordiment immediat","Justificació mental ('me lo merecía')","Res, ho oblido ràpidament","Ho anoto i reflexiono"] },
+    { q:"La teva relació amb l'estalvi és...", opts:["Vull estalviar però mai arribo a fer-ho","Estalvio per por, no per objectius clars","Estalvio quan 'sobra', que no és gaire sovint","Tinc un sistema i el segueixo"] },
+    { q:"Quan penses en el teu futur financer, el que predomina és...", opts:["Preocupació o incertesa","Negació — ja ho resoldrà sol","Un pla vague que mai materialitzo","Visió clara, tot i que amb dubtes"] },
+    { q:"El teu nivell de consciència del que gastes cada mes és...", opts:["Baix — no ho controlo gaire","Mitjà — sé els grans números però no els detalls","Variable — de vegades sí, de vegades no","Alt — sé on va cada euro"] },
+    { q:"Com et sents quan algú et proposa una despesa inesperada?", opts:["Angoixa immediata","Accepto per no semblar 'esgarrat/da'","Estrès però ho gestiono","Ho avaluo i decideixo amb calma"] },
+    { q:"La frase que millor et descriu respecte als diners és...", opts:["'Mai n'hi ha prou, per molt que guanyi'","'Els diners em surten de les mans sense saber com'","'Ho hauria de tenir més controlat però no sé per on'","'Puc millorar, però tinc una base sòlida'"] },
+    { q:"Quan et parlen d'invertir o de planificar finances, el teu pensament automàtic és...", opts:["'Això no és per a mi, és massa complicat'","'Ja ho faré quan tingui més diners'","'M'interessa però no sé per on començar'","'Ja ho estic explorant o fent'"] },
+  ],
+  en: [
+    { q:"When you look at your bank account, the first emotion you feel is...", opts:["Anxiety or fear","Guilt about a recent purchase","Indifference — I'd rather not look","Curiosity or sense of control"] },
+    { q:"When you have 'spare' money at the end of the month, you usually...", opts:["Spend it quickly just in case","Save it without knowing what for","Feel you don't 'deserve' to save it","Have a clear plan for it"] },
+    { q:"How do you feel talking about money with friends or a partner?", opts:["Uncomfortable or embarrassed","Fine, it's just another topic","I avoid it when I can","I enjoy sharing strategies"] },
+    { q:"When you make an impulse purchase, what comes right after is...", opts:["Immediate regret","Mental justification ('I deserved it')","Nothing, I forget it quickly","I note it down and reflect"] },
+    { q:"Your relationship with saving is...", opts:["I want to save but never get around to it","I save out of fear, not clear goals","I save when there's 'leftover', which isn't often","I have a system and follow it"] },
+    { q:"When you think about your financial future, what predominates is...", opts:["Worry or uncertainty","Denial — it'll sort itself out","A vague plan I never act on","Clear vision, though with some doubts"] },
+    { q:"Your awareness of what you spend each month is...", opts:["Low — I don't track it much","Medium — I know the big numbers but not details","Variable — sometimes yes, sometimes no","High — I know where every euro goes"] },
+    { q:"How do you feel when someone proposes an unexpected expense?", opts:["Immediate anxiety","I agree so as not to seem 'tight'","Stress but I manage it","I assess it and decide calmly"] },
+    { q:"The phrase that best describes your relationship with money is...", opts:["'There's never enough, no matter what I earn'","'Money slips through my fingers without knowing how'","'I should have more control but don't know where to start'","'I can improve, but I have a solid base'"] },
+    { q:"When someone mentions investing or financial planning, your automatic thought is...", opts:["'That's not for me, it's too complicated'","'I'll do it when I have more money'","'I'm interested but don't know where to start'","'I'm already exploring or doing it'"] },
+  ]
+};
+
+const PROFILES = {
+  ca: [
+    { id:"ansio", name:"La Conscient Ansiosa", subtitle:"Ets molt conscient dels teus diners — potser massa.", badge:"Conscient Ansiosa",
+      desc:"Tens una relació intensa amb les teves finances. Penses sovint en els diners, però des d'un lloc d'alerta constant més que de control tranquil. Aquesta consciència és un gran punt de partida — el que cal transformar és l'energia que hi poses.",
+      bars:[{label:"Consciència financera",val:85,color:"#A3B5A8"},{label:"Tranquil·litat emocional",val:25,color:"#C9A38E"},{label:"Acció organitzada",val:45,color:"#C8B27D"}],
+      actions:["Crea un ritual de revisió setmanal de 15 minuts (no diari) per reduir l'ansietat de la incertesa constant","Separa el compte de despeses del d'estalvi — l'objectiu és no veure el total junt i baixar el soroll mental","Posa un nom a l'estalvi: 'Fons de calma', 'Llibertat futura'. El cervell respon millor a objectius amb significat"] },
+    { id:"evit", name:"L'Evitadora Intel·ligent", subtitle:"Saps que hauries de mirar-ho, però prefereixes no fer-ho.", badge:"Evitadora Intel·ligent",
+      desc:"Tens la capacitat d'entendre les finances, però les evites activament. Sovint és per por del que trobaràs. La bona notícia: un cop comences, la realitat és sempre menys dura que el que imagines.",
+      bars:[{label:"Consciència financera",val:35,color:"#A3B5A8"},{label:"Tranquil·litat emocional",val:50,color:"#C9A38E"},{label:"Acció organitzada",val:20,color:"#C8B27D"}],
+      actions:["Programa una 'data amb els teus diners' al calendari: 30 minuts cada quinze dies. Només mirar, sense pressió","Comença pel mínim viable: una sola app o full de càlcul amb ingressos i despeses fixes. Res més per ara","Recorda que no controlar els teus diners no et fa lliure — et fa dependent de la sort"] },
+    { id:"emoc", name:"La Gestora Emocional", subtitle:"Les teves emocions prenen les decisions financeres per tu.", badge:"Gestora Emocional",
+      desc:"El teu gastar i estalviar depèn molt del teu estat emocional del moment. No és una debilitat: és una pauta. I les pautes es poden canviar quan les veus amb claredat.",
+      bars:[{label:"Consciència financera",val:55,color:"#A3B5A8"},{label:"Tranquil·litat emocional",val:40,color:"#C9A38E"},{label:"Acció organitzada",val:35,color:"#C8B27D"}],
+      actions:["Crea una 'llista de desigs' on poses totes les compres no essencials. Regla: espera 48 hores abans de comprar","Identifica els teus 3 desencadenants emocionals de despesa (avorriment, estrès, celebració) i crea alternatives","Automatitza l'estalvi: transferència automàtica el dia de cobrament, per petit que sigui"] },
+    { id:"base", name:"La Constructora de Base", subtitle:"Tens més base de la que creus — ara és moment d'escalar.", badge:"Constructora de Base",
+      desc:"Tens una relació relativament sana amb els diners: no evites mirar-los, tens alguna estructura i no prens decisions totalment impulsives. El que et falta és un sistema clar que faci créixer el que ja tens.",
+      bars:[{label:"Consciència financera",val:70,color:"#A3B5A8"},{label:"Tranquil·litat emocional",val:65,color:"#C9A38E"},{label:"Acció organitzada",val:60,color:"#C8B27D"}],
+      actions:["Defineix 3 objectius financers concrets per als propers 12 mesos amb xifres reals (no 'estalviar més')","Optimitza on guardes l'estalvi: comptes remunerats, fons indexats de baix risc — el passiu funciona per tu","Revisa les teves subscripcions actives cada trimestre. Sovint hi ha 40-80 € al mes que pots redirigir"] },
+  ],
+  en: [
+    { id:"ansio", name:"The Conscious Worrier", subtitle:"You're very aware of your money — perhaps too aware.", badge:"Conscious Worrier",
+      desc:"You have an intense relationship with your finances. You think about money often, but from a place of constant alert rather than calm control. This awareness is a great starting point — what needs to change is the energy you bring to it.",
+      bars:[{label:"Financial awareness",val:85,color:"#A3B5A8"},{label:"Emotional calm",val:25,color:"#C9A38E"},{label:"Organised action",val:45,color:"#C8B27D"}],
+      actions:["Create a weekly 15-minute money review ritual (not daily) to reduce the anxiety of constant uncertainty","Separate your spending account from your savings account — avoid seeing the total together","Give your savings a name: 'Calm Fund', 'Future Freedom'. The brain responds better to meaningful goals"] },
+    { id:"evit", name:"The Intelligent Avoider", subtitle:"You know you should look, but you'd rather not.", badge:"Intelligent Avoider",
+      desc:"You have the capacity to understand finances, but you actively avoid them. The good news: once you start, reality is always less harsh than you imagine.",
+      bars:[{label:"Financial awareness",val:35,color:"#A3B5A8"},{label:"Emotional calm",val:50,color:"#C9A38E"},{label:"Organised action",val:20,color:"#C8B27D"}],
+      actions:["Schedule a 'money date' in your calendar: 30 minutes every two weeks. Just look, no pressure","Start with the minimum viable: one app or spreadsheet with income and fixed expenses. Nothing more for now","Remember that not controlling your money doesn't make you free — it makes you dependent on luck"] },
+    { id:"emoc", name:"The Emotional Manager", subtitle:"Your emotions make your financial decisions for you.", badge:"Emotional Manager",
+      desc:"Your spending and saving depends heavily on your emotional state. This isn't a weakness — it's a pattern. And patterns can change once you see them clearly.",
+      bars:[{label:"Financial awareness",val:55,color:"#A3B5A8"},{label:"Emotional calm",val:40,color:"#C9A38E"},{label:"Organised action",val:35,color:"#C8B27D"}],
+      actions:["Create a 'wish list' for all non-essential purchases. Rule: wait 48 hours before buying","Identify your 3 emotional spending triggers (boredom, stress, celebration) and create concrete alternatives","Automate savings: automatic transfer on payday, however small"] },
+    { id:"base", name:"The Foundation Builder", subtitle:"You have more of a base than you think — now it's time to scale.", badge:"Foundation Builder",
+      desc:"You have a relatively healthy relationship with money: you don't avoid looking at it, you have some structure and don't make fully impulsive decisions. What you're missing is a clear system to grow what you already have.",
+      bars:[{label:"Financial awareness",val:70,color:"#A3B5A8"},{label:"Emotional calm",val:65,color:"#C9A38E"},{label:"Organised action",val:60,color:"#C8B27D"}],
+      actions:["Define 3 concrete financial goals for the next 12 months with real numbers (not just 'save more')","Optimise where you keep your savings: interest-bearing accounts, low-risk index funds","Review your active subscriptions every quarter. Often there's €40-80/month you can redirect"] },
+  ]
+};
+
+let lang = 'ca', currentQ = 0, answers = [];
+const TOTAL = 10;
+
+function setLang(l) {
+  lang = l;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector('.lang-btn[onclick="setLang(\''+l+'\')"]').classList.add('active');
+  applyStaticTexts();
+  if (document.getElementById('screen-quiz').classList.contains('active')) renderQ();
+}
+
+function applyStaticTexts() {
+  const t = T[lang];
+  document.getElementById('eyebrow').textContent = t.eyebrow;
+  document.getElementById('intro-title').innerHTML = t.introTitle;
+  document.getElementById('intro-desc').textContent = t.introDesc;
+  document.getElementById('pill1').textContent = t.pill1;
+  document.getElementById('pill2').textContent = t.pill2;
+  document.getElementById('pill3').textContent = t.pill3;
+  document.getElementById('btn-start-text').textContent = t.btnStart;
+  document.getElementById('price-note').textContent = t.priceNote;
+  document.getElementById('back-label').textContent = t.backLabel;
+  document.getElementById('payment-title').textContent = t.paymentTitle;
+  document.getElementById('payment-desc').textContent = t.paymentDesc;
+  document.getElementById('wyg-title').textContent = t.wygTitle;
+  document.getElementById('wyg1').textContent = t.wyg1;
+  document.getElementById('wyg2').textContent = t.wyg2;
+  document.getElementById('wyg3').textContent = t.wyg3;
+  document.getElementById('wyg4').textContent = t.wyg4;
+  document.getElementById('price-sub').textContent = t.priceSub;
+  document.getElementById('pay-btn-text').textContent = t.payBtn;
+  document.getElementById('secure-note').textContent = t.secureNote;
+  document.getElementById('result-eyebrow').textContent = t.resultEyebrow;
+  document.getElementById('card-title-1').textContent = t.cardTitle1;
+  document.getElementById('card-title-2').textContent = t.cardTitle2;
+  document.getElementById('cta-title').textContent = t.ctaTitle;
+  document.getElementById('cta-desc').textContent = t.ctaDesc;
+  document.getElementById('cta-btn').textContent = t.ctaBtn;
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function startQuiz() { currentQ = 0; answers = []; showScreen('screen-quiz'); renderQ(); }
+
+function renderQ() {
+  const t = T[lang];
+  const qs = QUESTIONS[lang];
+  const q = qs[currentQ];
+  const stepNum = currentQ + 1;
+  const pct = Math.round(stepNum / TOTAL * 100);
+
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('q-number-label').textContent =
+    String(stepNum).padStart(2,'0') + ' / ' + String(TOTAL).padStart(2,'0');
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('btn-back').style.visibility = currentQ === 0 ? 'hidden' : 'visible';
+
+  const grid = document.getElementById('options-grid');
+  grid.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn' + (answers[currentQ] === i ? ' selected' : '');
+    btn.innerHTML = '<div class="opt-letter">' + String.fromCharCode(65+i) + '</div><div class="opt-text">' + opt + '</div>';
+    btn.onclick = (function(idx){ return function(){ selectOpt(idx); }; })(i);
+    grid.appendChild(btn);
+  });
+
+  const nextBtn = document.getElementById('btn-next');
+  nextBtn.classList.toggle('enabled', answers[currentQ] !== undefined);
+  document.getElementById('next-label').textContent =
+    currentQ === TOTAL - 1 ? t.lastLabel : t.nextLabel;
+}
+
+function selectOpt(i) {
+  answers[currentQ] = i;
+  document.querySelectorAll('.option-btn').forEach(function(b,idx){ b.classList.toggle('selected', idx === i); });
+  document.getElementById('btn-next').classList.add('enabled');
+}
+
+function nextQ() {
+  if (answers[currentQ] === undefined) return;
+  if (currentQ < TOTAL - 1) { currentQ++; renderQ(); }
+  else { showScreen('screen-payment'); }
+}
+
+function prevQ() { if (currentQ > 0) { currentQ--; renderQ(); } }
+
+function simulatePay() { showResult(); }
+
+function calcProfile() {
+  var mapping = [[0,1,2,3],[0,3,2,3],[1,3,2,3],[1,1,2,3],[2,1,2,3],[0,2,2,3],[2,3,2,3],[0,1,0,3],[0,1,2,3],[0,2,1,3]];
+  var scores = [0,0,0,0];
+  answers.forEach(function(ans,qi){ if(mapping[qi] && mapping[qi][ans] !== undefined) scores[mapping[qi][ans]]++; });
+  var max = Math.max.apply(null, scores);
+  return ['ansio','evit','emoc','base'][scores.indexOf(max)];
+}
+
+function showResult() {
+  var pid = calcProfile();
+  var profiles = PROFILES[lang];
+  var p = null;
+  for(var i=0;i<profiles.length;i++){ if(profiles[i].id===pid){ p=profiles[i]; break; } }
+  if(!p) p = profiles[0];
+
+  document.getElementById('profile-badge-text').textContent = p.badge;
+  document.getElementById('result-name').innerHTML = p.name;
+  document.getElementById('result-subtitle').textContent = p.subtitle;
+  document.getElementById('result-desc-main').textContent = p.desc;
+
+  var barsEl = document.getElementById('score-bars');
+  barsEl.innerHTML = '';
+  p.bars.forEach(function(b){
+    barsEl.innerHTML += '<div class="score-label"><span>'+b.label+'</span><span>'+b.val+'%</span></div><div class="score-bar"><div class="score-fill" style="width:0%;background:'+b.color+'" data-val="'+b.val+'"></div></div>';
+  });
+
+  var actEl = document.getElementById('actions-list');
+  actEl.innerHTML = '';
+  p.actions.forEach(function(a,i){
+    actEl.innerHTML += '<li><div class="action-num">'+(i+1)+'</div><div>'+a+'</div></li>';
+  });
+
+  showScreen('screen-result');
+  setTimeout(function(){
+    document.querySelectorAll('.score-fill').forEach(function(el){ el.style.width = el.getAttribute('data-val') + '%'; });
+  }, 200);
+}
+
+applyStaticTexts();
+</script>
+</body>
+</html>
